@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { signup, type AuthFormState } from "@/app/auth/actions";
+import { captchaEnabled } from "@/lib/captcha";
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
@@ -51,14 +52,16 @@ export function SignupForm() {
           className={fieldClass}
         />
       </label>
-      <input type="hidden" name="captchaToken" value={token ?? ""} />
+      {captchaEnabled ? (
+        <input type="hidden" name="captchaToken" value={token ?? ""} />
+      ) : null}
       {state?.error ? (
         <p className="text-sm text-red-700">{state.error}</p>
       ) : null}
-      <TurnstileWidget ref={widgetRef} onToken={setToken} />
+      {captchaEnabled ? <TurnstileWidget ref={widgetRef} onToken={setToken} /> : null}
       <button
         type="submit"
-        disabled={pending || !token}
+        disabled={pending || (captchaEnabled && !token)}
         className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-light text-white disabled:opacity-60"
       >
         {pending ? "Creating account…" : "Sign up"}

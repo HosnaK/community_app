@@ -7,6 +7,7 @@ export function PostUpdateForm({ goalId }: { goalId: string }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<{ text: string; reason: string } | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -20,12 +21,22 @@ export function PostUpdateForm({ goalId }: { goalId: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ goalId, text }),
       });
-      const body = (await response.json()) as { error?: string };
+      const body = (await response.json()) as { error?: string; status?: string };
 
       if (!response.ok) {
-        setError(body.error ?? "Could not post the update.");
+        const message = body.error ?? "Could not post the update.";
+        setError(message);
+        if (body.status === "block") {
+          setBlocked({ text, reason: message });
+        }
+        if (body.status === "review") {
+          setBlocked(null);
+          setText("");
+          router.refresh();
+        }
         return;
       }
+      setBlocked(null);
 
       setText("");
       router.refresh();
@@ -50,6 +61,12 @@ export function PostUpdateForm({ goalId }: { goalId: string }) {
           className="rounded-lg border border-secondary/40 bg-background px-3 py-2 text-foreground outline-none focus:border-secondary"
         />
       </label>
+      {blocked ? (
+        <article className="rounded-2xl border border-red-400 bg-red-50 px-5 py-4 opacity-60">
+          <p className="whitespace-pre-wrap">{blocked.text}</p>
+          <p className="mt-2 text-sm font-normal text-red-700">{blocked.reason}</p>
+        </article>
+      ) : null}
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <button
         type="submit"

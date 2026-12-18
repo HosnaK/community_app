@@ -13,6 +13,7 @@ import {
 } from "@/lib/coach";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/session";
+import { containsLink } from "@/lib/moderation";
 import { isUuid } from "@/lib/uuid";
 
 const coachSystem = `You are the Goals Community coach. Be warm, specific, and practical. Base what you say on this person's actual goals and updates, which you load with the tools. Never give medical, financial, or legal advice. If a goal touches health, money, or the law, stay with planning and habits and leave the professional judgment to a qualified person. Never shame or discourage the user.
@@ -45,10 +46,44 @@ const tools: Anthropic.Tool[] = [
   },
 ];
 
-export async function POST() {
+export async function POST(request: Request) {
   const { supabase, userId } = await getSessionUser();
   if (!userId) {
     return NextResponse.json({ error: "You need to log in." }, { status: 401 });
+  }
+
+  let payload: { question?: unknown; goalId?: unknown };
+  try {
+    payload = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Write a question for the coach." }, { status: 400 });
+  }
+
+  const question = typeof payload.question === "string" ? payload.question.trim() : "";
+  const goalId = typeof payload.goalId === "string" && payload.goalId ? payload.goalId : null;
+
+  if (!question) {
+    return NextResponse.json({ error: "Write a question for the coach." }, { status: 400 });
+  }
+
+  if (goalId && !isUuid(goalId)) {
+    return NextResponse.json({ error: "Choose one of your goals." }, { status: 400 });
+  }
+
+  if (goalId) {
+    const { data: goal, error: goalError } = await supabase
+      .from("goals")
+      .select("id, title")
+      .eq("id", goalId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (goalError) {
+      return NextResponse.json({ error: goalError.message }, { status: 400 });
+    }
+    if (!goal || containsLink(goal.title)) {
+      return NextResponse.json({ error: "Choose one of your goals." }, { status: 400 });
+    }
   }
 
   let used: number;
@@ -72,8 +107,9 @@ export async function POST() {
   const messages: MessageParam[] = [
     {
       role: "user",
-      content:
-        "Please coach me on my goals. Call get_my_goals, then get_recent_updates for the goals you need. Then reply with the JSON object only.",
+      content: goalId
+        ? `The person asked: ${question}\nThey want the answer to focus on goal ${goalId}. Call get_my_goals and get_recent_updates for that goal. Then reply with the JSON object only.`
+        : `The person asked: ${question}\nCall get_my_goals, then get_recent_updates for the goals you need. Then reply with the JSON object only.`,
     },
   ];
 
@@ -121,7 +157,8 @@ export async function POST() {
   const { error: insertError } = await admin.from("coach_requests").insert({
     id: crypto.randomUUID(),
     user_id: userId,
-    reply,
+    goal_id: goalId,
+    reply: { question, ...reply },
     created_at: new Date().toISOString(),
   });
 

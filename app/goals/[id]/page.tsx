@@ -57,7 +57,7 @@ async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: updates, error: updatesError } = await supabase
     .from("updates")
-    .select("id, text, status, created_at")
+    .select("id, text, status, moderation_reason, created_at")
     .eq("goal_id", goal.id)
     .order("created_at", { ascending: false });
 
@@ -76,15 +76,21 @@ async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
       {!updatesError && updates && updates.length > 0 ? (
         <ul className="mt-8 flex flex-col gap-3">
           {updates.map((update) => (
-            <li
-              key={update.id}
-              className="rounded-2xl border border-secondary/25 bg-background px-5 py-4"
-            >
+            <li key={update.id} className={updateCardClass(update.status)}>
               <p className="whitespace-pre-wrap">{update.text}</p>
               <p className="mt-2 text-sm font-normal text-foreground">
                 {formatDate(update.created_at)}
-                {update.status !== "published" ? ` · ${update.status}` : ""}
               </p>
+              {update.status === "review" ? (
+                <p className="mt-2 text-sm font-normal text-yellow-800">
+                  waiting for review, thank you for your patience
+                </p>
+              ) : null}
+              {update.status === "block" ? (
+                <p className="mt-2 text-sm font-normal text-red-700">
+                  {update.moderation_reason || "This update can't be posted."}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -92,4 +98,14 @@ async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
       <PostUpdateForm goalId={goal.id} />
     </>
   );
+}
+
+function updateCardClass(status: string) {
+  if (status === "review") {
+    return "rounded-2xl border border-yellow-400 bg-yellow-50 px-5 py-4";
+  }
+  if (status === "block") {
+    return "rounded-2xl border border-red-400 bg-red-50 px-5 py-4 opacity-60";
+  }
+  return "rounded-2xl border border-secondary/25 bg-background px-5 py-4";
 }

@@ -38,6 +38,7 @@ export function CheerButton({
     <div className="mt-3">
       <button
         type="button"
+        data-testid="cheer-button"
         onClick={onClick}
         disabled={pending}
         aria-pressed={currentCheered}

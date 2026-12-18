@@ -6,6 +6,7 @@ import { CreateGoalForm } from "@/app/goals/create-goal-form";
 import { DeleteGoalButton } from "@/app/goals/delete-goal-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-states";
 import { DAILY_COACH_LIMIT, countCoachRequestsToday } from "@/lib/coach";
+import { containsLink } from "@/lib/moderation";
 import { formatDate } from "@/lib/dates";
 import { getSessionUser } from "@/lib/session";
 
@@ -42,8 +43,14 @@ export default function MyGoalsPage() {
 
 async function CoachPanel() {
   await io();
-  const { userId } = await getSessionUser();
+  const { supabase, userId } = await getSessionUser();
   if (!userId) return null;
+
+  const { data: goals } = await supabase
+    .from("goals")
+    .select("id, title")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
   let used: number;
   try {
@@ -62,7 +69,12 @@ async function CoachPanel() {
   }
 
   return (
-    <AskCoach remaining={Math.max(0, DAILY_COACH_LIMIT - used)}>
+    <AskCoach
+      remaining={Math.max(0, DAILY_COACH_LIMIT - used)}
+      goals={(goals ?? [])
+        .filter((goal) => !containsLink(goal.title))
+        .map((goal) => ({ id: goal.id, title: goal.title }))}
+    >
       <p className="subheading mt-2 max-w-xl">Goals you are working on.</p>
       <CreateGoalForm />
     </AskCoach>
@@ -95,10 +107,15 @@ async function GoalsList() {
     <ul className="mt-8 flex flex-col gap-3">
       {data.map((goal) => {
         const target = formatDate(goal.target_date);
+        const blocked = containsLink(goal.title);
         return (
           <li
             key={goal.id}
-            className="flex items-start justify-between gap-4 rounded-2xl border border-secondary/25 bg-background px-5 py-4"
+            className={
+              blocked
+                ? "flex items-start justify-between gap-4 rounded-2xl border border-red-400 bg-red-50 px-5 py-4 opacity-60"
+                : "flex items-start justify-between gap-4 rounded-2xl border border-secondary/25 bg-background px-5 py-4"
+            }
           >
             <div>
               <Link
@@ -110,6 +127,11 @@ async function GoalsList() {
               {target ? (
                 <p className="mt-1 text-sm font-normal text-foreground">
                   Target {target}
+                </p>
+              ) : null}
+              {blocked ? (
+                <p className="mt-2 text-sm font-normal text-red-700">
+                  This goal cannot be shared because it includes a link.
                 </p>
               ) : null}
             </div>

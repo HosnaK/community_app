@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { captchaEnabled } from "@/lib/captcha";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthFormState = {
@@ -24,7 +25,7 @@ export async function login(
     return { error: "Email and password are required." };
   }
 
-  if (!captchaToken) {
+  if (captchaEnabled && !captchaToken) {
     return { error: captchaRetryMessage };
   }
 
@@ -32,7 +33,7 @@ export async function login(
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
-    options: { captchaToken },
+    ...(captchaEnabled ? { options: { captchaToken } } : {}),
   });
 
   if (error) {
@@ -54,7 +55,7 @@ export async function signup(
     return { error: "Email and password are required." };
   }
 
-  if (!captchaToken) {
+  if (captchaEnabled && !captchaToken) {
     return { error: captchaRetryMessage };
   }
 
@@ -65,7 +66,7 @@ export async function signup(
     email,
     password,
     options: {
-      captchaToken,
+      ...(captchaEnabled ? { captchaToken } : {}),
       emailRedirectTo: `${origin}/auth/callback`,
     },
   });
@@ -92,7 +93,7 @@ export async function resetPassword(
     return { error: "Email is required." };
   }
 
-  if (!captchaToken) {
+  if (captchaEnabled && !captchaToken) {
     return { error: captchaRetryMessage };
   }
 
@@ -100,7 +101,7 @@ export async function resetPassword(
   const origin = headerStore.get("origin") ?? requestOrigin(headerStore);
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    captchaToken,
+    ...(captchaEnabled ? { captchaToken } : {}),
     redirectTo: `${origin}/auth/callback`,
   });
 

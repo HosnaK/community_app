@@ -18,19 +18,14 @@ export function HeaderNav({ email }: { email: string | null }) {
         <NavLink key={link.href} href={link.href} label={link.label} />
       ))}
       {email ? (
-        <>
-          <span className="max-w-48 truncate px-3 font-normal text-white">
-            {email}
-          </span>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="rounded-full px-3 py-1.5 font-light text-white hover:bg-white/15"
-            >
-              Log out
-            </button>
-          </form>
-        </>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="rounded-full px-3 py-1.5 font-light text-white hover:bg-white/15"
+          >
+            Log out
+          </button>
+        </form>
       ) : (
         <>
           <NavLink href="/login" label="Login" />

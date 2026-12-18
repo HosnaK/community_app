@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { moderateUpdate } from "@/lib/moderation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/session";
 import { isUuid } from "@/lib/uuid";
@@ -44,13 +45,23 @@ export async function POST(request: Request) {
     );
   }
 
+  const moderation = await moderateUpdate(text);
+  if (moderation.decision === "block") {
+    return NextResponse.json(
+      { error: moderation.reason, status: "block" },
+      { status: 422 },
+    );
+  }
+
+  const status = moderation.decision === "allow" ? "published" : "review";
   const admin = createAdminClient();
   const { error: insertError } = await admin.from("updates").insert({
     id: crypto.randomUUID(),
     goal_id: goalId,
     user_id: userId,
     text,
-    status: "published",
+    status,
+    moderation_reason: moderation.reason,
     created_at: new Date().toISOString(),
   });
 
@@ -60,5 +71,13 @@ export async function POST(request: Request) {
 
   revalidatePath(`/goals/${goalId}`);
   revalidatePath("/feed");
-  return NextResponse.json({ ok: true });
+
+  if (status === "review") {
+    return NextResponse.json(
+      { error: "waiting for review, thank you for your patience", status },
+      { status: 422 },
+    );
+  }
+
+  return NextResponse.json({ ok: true, status });
 }
