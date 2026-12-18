@@ -20,8 +20,8 @@ type FeedRow = {
 export default function FeedPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Feed</h1>
-      <p className="mt-2 max-w-xl text-zinc-600 dark:text-zinc-400">
+      <h1 className="text-3xl font-bold tracking-tight">Feed</h1>
+      <p className="subheading mt-2 max-w-xl">
         Published progress from everyone, newest first.
       </p>
       <Suspense fallback={<LoadingState>Loading feed…</LoadingState>}>
@@ -69,10 +69,12 @@ async function FeedList() {
         return (
           <li
             key={update.id}
-            className="rounded-2xl border border-zinc-200 px-5 py-4 dark:border-zinc-800"
+            className="rounded-2xl border border-secondary/25 bg-background px-5 py-4"
           >
-            <h2 className="text-lg font-medium tracking-tight">{goalTitle(update.goals)}</h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <h2 className="text-lg font-normal tracking-tight text-secondary">
+              {goalTitle(update.goals)}
+            </h2>
+            <p className="mt-1 text-sm font-normal text-foreground">
               {emails.get(update.user_id) ?? "Unknown author"}
               {posted ? ` · ${posted}` : ""}
             </p>

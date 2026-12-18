@@ -16,7 +16,7 @@ export default function GoalDetailPage({
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10">
       <Link
         href="/goals"
-        className="text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+        className="text-sm font-normal text-secondary hover:underline"
       >
         My Goals
       </Link>
@@ -65,9 +65,9 @@ async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{goal.title}</h1>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight">{goal.title}</h1>
       {target ? (
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Target {target}</p>
+        <p className="subheading mt-2 text-sm">Target {target}</p>
       ) : null}
       {updatesError ? <ErrorState>{updatesError.message}</ErrorState> : null}
       {!updatesError && (!updates || updates.length === 0) ? (
@@ -78,10 +78,10 @@ async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
           {updates.map((update) => (
             <li
               key={update.id}
-              className="rounded-2xl border border-zinc-200 px-5 py-4 dark:border-zinc-800"
+              className="rounded-2xl border border-secondary/25 bg-background px-5 py-4"
             >
               <p className="whitespace-pre-wrap">{update.text}</p>
-              <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="mt-2 text-sm font-normal text-foreground">
                 {formatDate(update.created_at)}
                 {update.status !== "published" ? ` · ${update.status}` : ""}
               </p>

@@ -9,7 +9,7 @@ import {
 } from "@/component/TurnstileWidget";
 
 const fieldClass =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100";
+  "rounded-lg border border-secondary/40 bg-background px-3 py-2 text-foreground outline-none focus:border-secondary";
 
 export function SignupForm() {
   const [token, setToken] = useState<string | null>(null);
@@ -53,19 +53,19 @@ export function SignupForm() {
       </label>
       <input type="hidden" name="captchaToken" value={token ?? ""} />
       {state?.error ? (
-        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+        <p className="text-sm text-red-700">{state.error}</p>
       ) : null}
       <TurnstileWidget ref={widgetRef} onToken={setToken} />
       <button
         type="submit"
         disabled={pending || !token}
-        className="w-fit rounded-full bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+        className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-light text-white disabled:opacity-60"
       >
         {pending ? "Creating account…" : "Sign up"}
       </button>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm font-normal">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-zinc-950 dark:text-zinc-50">
+        <Link href="/login" className="font-normal text-secondary">
           Log in
         </Link>
       </p>

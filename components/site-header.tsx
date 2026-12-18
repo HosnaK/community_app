@@ -6,9 +6,9 @@ import { HeaderNav } from "@/components/header-nav";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
+    <header className="border-b border-secondary bg-secondary text-white">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <Link href="/feed" className="text-base font-semibold tracking-tight">
+        <Link href="/feed" className="text-base font-bold tracking-tight text-white">
           Goals Community
         </Link>
         <Suspense fallback={<HeaderNav email={null} />}>

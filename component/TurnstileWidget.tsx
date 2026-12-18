@@ -22,7 +22,7 @@ export const TurnstileWidget = forwardRef<
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   if (!siteKey) {
     return (
-      <p className="text-sm text-red-600 dark:text-red-400">
+      <p className="text-sm text-red-700">
         Security check is unavailable.
       </p>
     );

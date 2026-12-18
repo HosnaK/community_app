@@ -15,12 +15,12 @@ export function DeleteGoalButton({ id }: { id: string }) {
     >
       <input type="hidden" name="id" value={id} />
       {state?.error ? (
-        <p className="mb-2 text-sm text-red-600 dark:text-red-400">{state.error}</p>
+        <p className="mb-2 text-sm text-red-700">{state.error}</p>
       ) : null}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 disabled:opacity-60 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        className="rounded-full px-3 py-1.5 text-sm font-light text-secondary hover:bg-accent disabled:opacity-60"
       >
         {pending ? "Deleting…" : "Delete"}
       </button>

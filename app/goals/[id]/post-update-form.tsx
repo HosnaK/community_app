@@ -47,14 +47,14 @@ export function PostUpdateForm({ goalId }: { goalId: string }) {
           rows={4}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
+          className="rounded-lg border border-secondary/40 bg-background px-3 py-2 text-foreground outline-none focus:border-secondary"
         />
       </label>
-      {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <button
         type="submit"
         disabled={pending}
-        className="w-fit rounded-full bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+        className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-light text-white disabled:opacity-60"
       >
         {pending ? "Posting…" : "Post update"}
       </button>

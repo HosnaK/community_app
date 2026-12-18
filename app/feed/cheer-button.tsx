@@ -43,13 +43,13 @@ export function CheerButton({
         aria-pressed={currentCheered}
         className={
           currentCheered
-            ? "rounded-full bg-zinc-900 px-3 py-1.5 text-sm text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-            : "rounded-full border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200"
+            ? "rounded-full bg-accent px-3 py-1.5 text-sm font-light text-foreground disabled:opacity-60"
+            : "rounded-full border border-secondary px-3 py-1.5 text-sm font-light text-secondary disabled:opacity-60"
         }
       >
         {pending ? "Saving…" : currentCheered ? "Cheered" : "Cheer"} {currentCount}
       </button>
-      {error ? <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+      {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
     </div>
   );
 }
