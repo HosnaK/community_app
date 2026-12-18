@@ -1,0 +1,95 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { io } from "next/cache";
+import { PostUpdateForm } from "@/app/goals/[id]/post-update-form";
+import { EmptyState, ErrorState, LoadingState } from "@/components/async-states";
+import { formatDate } from "@/lib/dates";
+import { getSessionUser } from "@/lib/session";
+import { isUuid } from "@/lib/uuid";
+
+export default function GoalDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10">
+      <Link
+        href="/goals"
+        className="text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+      >
+        My Goals
+      </Link>
+      <Suspense fallback={<LoadingState>Loading goal…</LoadingState>}>
+        <GoalDetail params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function GoalDetail({ params }: { params: Promise<{ id: string }> }) {
+  await io();
+  const { id } = await params;
+
+  if (!isUuid(id)) {
+    return <ErrorState>This goal could not be found.</ErrorState>;
+  }
+
+  const { supabase, userId } = await getSessionUser();
+  if (!userId) {
+    return <ErrorState>You need to log in.</ErrorState>;
+  }
+
+  const { data: goal, error: goalError } = await supabase
+    .from("goals")
+    .select("id, title, target_date, user_id")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (goalError) {
+    return <ErrorState>{goalError.message}</ErrorState>;
+  }
+
+  if (!goal) {
+    return <ErrorState>This goal could not be found.</ErrorState>;
+  }
+
+  const { data: updates, error: updatesError } = await supabase
+    .from("updates")
+    .select("id, text, status, created_at")
+    .eq("goal_id", goal.id)
+    .order("created_at", { ascending: false });
+
+  const target = formatDate(goal.target_date);
+
+  return (
+    <>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{goal.title}</h1>
+      {target ? (
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Target {target}</p>
+      ) : null}
+      {updatesError ? <ErrorState>{updatesError.message}</ErrorState> : null}
+      {!updatesError && (!updates || updates.length === 0) ? (
+        <EmptyState>No updates yet.</EmptyState>
+      ) : null}
+      {!updatesError && updates && updates.length > 0 ? (
+        <ul className="mt-8 flex flex-col gap-3">
+          {updates.map((update) => (
+            <li
+              key={update.id}
+              className="rounded-2xl border border-zinc-200 px-5 py-4 dark:border-zinc-800"
+            >
+              <p className="whitespace-pre-wrap">{update.text}</p>
+              <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+                {formatDate(update.created_at)}
+                {update.status !== "published" ? ` · ${update.status}` : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <PostUpdateForm goalId={goal.id} />
+    </>
+  );
+}

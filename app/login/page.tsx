@@ -1,3 +1,5 @@
+import { LoginForm } from "@/app/login/login-form";
+
 export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10">
@@ -6,6 +8,7 @@ export default function LoginPage() {
         Sign in to post progress, cheer someone on, and get a tip from the
         coach.
       </p>
+      <LoginForm />
     </main>
   );
 }
